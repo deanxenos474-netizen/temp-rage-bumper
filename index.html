@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rageaholic - Coming Soon</title>
+<link rel="icon" href="data:,">
+<script>
+const audioContexts = new Set();
+for (const name of ['AudioContext','webkitAudioContext']) {
+  const Original = window[name];
+  if (Original) window[name] = class extends Original {
+    constructor(...args) { super(...args); audioContexts.add(this); }
+  };
+}
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = {
+  autoplay: 'on',
+  splashScreen: false,
+  unmuteOverlay: 'hidden',
+  openUrlMode: 'deny',
+  allowScriptAccess: false,
+  wmode: 'transparent'
+};
+</script>
+<script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+<style>
+body{
+  margin:0;
+  background:#000 url('bg.jpg') repeat center top;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+#animationWrap{
+  position:relative;
+  width:min(585px,95vw);
+}
+#animation{
+  width:100%;
+  aspect-ratio:585/400;
+}
+ruffle-player{
+  display:block;
+  width:100%;
+  height:100%;
+}
+#sound{
+  position:absolute;
+  top:10px;
+  right:10px;
+  z-index:10;
+  background:rgba(12,12,12,0.8);
+  color:#fff;
+  border:1px solid rgba(255,255,255,0.65);
+  padding:7px 14px;
+  font:14px Arial,sans-serif;
+  cursor:pointer;
+  backdrop-filter: blur(2px);
+}
+#sound[hidden]{display:none !important;}
+#sound:disabled{
+  opacity:1;
+  cursor:default;
+}
+#sound:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+h1{
+  font-size:22px;
+  font-weight:normal;
+  letter-spacing:5px;
+  text-align:center;
+  margin:10px 0 0;
+}
+</style>
+</head>
+<body>
+<div id="animationWrap">
+  <div id="animation"></div>
+  <button id="sound" type="button" disabled>Sound On</button>
+</div>
+<h1>COMING SOON</h1>
+<script>
+const button=document.getElementById('sound');
+const player=window.RufflePlayer.newest().createPlayer();
+document.getElementById('animation').appendChild(player);
+const api=player.ruffle();
+api.volume=0;
+api.load({url:'rage_title_01.swf'}).then(()=>{
+  api.volume=0;
+  button.disabled=false;
+}).catch(e=>{
+  console.error(e);
+  button.textContent='Unavailable';
+});
+button.addEventListener('click', async ()=>{
+  button.disabled=true;
+  button.textContent='Sound On';
+  try {
+    const resumes=[...audioContexts].filter(c=>c.state==='suspended').map(c=>c.resume());
+    api.volume=1;
+    api.resume();
+    await Promise.all(resumes);
+    await api.reload();
+    api.volume=1;
+    api.resume();
+    button.hidden=true;
+  } catch(e) {
+    console.error('Sound activation:', e);
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
