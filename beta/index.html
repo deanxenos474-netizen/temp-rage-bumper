@@ -4017,7 +4017,7 @@ ol.steps a { color: var(--accent) }
         <p class="hint">3 to 20 letters, numbers or _ . Usernames can be seen by other people.</p>`;
       $("acc-f").onsubmit = accForm(c => accSaveName(c, $("acc-name").value.trim()));
     } else if (accSession) {
-      el.innerHTML = `<p>Hi <b>${esc(accName)}</b> <span class="hint">(${esc(accSession.user.email || "")})</span></p>
+      el.innerHTML = `<p>Hi <b>${esc(accName)}</b> ${accAdmin ? '<span class="st accepted">Admin</span> ' : ""}<span class="hint">(${esc(accSession.user.email || "")})</span></p>
         <details><summary>Change username</summary><form id="acc-fn"><label class="lbl2" for="acc-name">New username</label><input type="text" id="acc-name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" spellcheck="false" value="${esc(accName)}"><button class="btn" type="submit">Save username</button><small></small></form></details>
         <div id="acc-lists"></div>
         <details><summary>Change password</summary><form id="acc-f">${pwField("acc-pw", "New password (at least 8 characters)", "new-password")}<button class="btn" type="submit">Save new password</button><small></small></form></details>
