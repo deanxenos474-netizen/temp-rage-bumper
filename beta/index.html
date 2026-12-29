@@ -419,7 +419,7 @@ ol.steps a { color: var(--accent) }
    Kept in one block after the shared styles so changes merged in from the main site stay easy. */
 html { background: #000 }
 body { background: none; font-size: 16px; line-height: 1.4 }
-body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #000 url("/bg.jpg") center / cover no-repeat; opacity: .85; pointer-events: none }   /* fixed box, not background-attachment: iPhones don't do that one */
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #000 url("/bg.jpg") center top / max(100vw, 560px) auto repeat-y; pointer-events: none }   /* fixed box, not background-attachment: iPhones don't do that one */
 :is(dialog, .btn, .chip, .search input, select, input, textarea, .thumb, .d-cover, .facts div, .queue, .edit, .wanted, .picks button, .dates button, .line code, .x, .tag, .badge, .player, .fsb, .pmsg a, .pmsg button, .introdates, .nnlg, .segrow, .chpick, .chcard img, .chnothumb, ol.tracks .tr, .letters button, .acc .st) { border-radius: 0 !important }
 
 /* top bar */
@@ -446,7 +446,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #
 .nightbar .step { width: 48px }
 .nightbar button:hover { color: var(--accent) } .nightbar button:disabled { opacity: .25; cursor: default; color: #fff }
 #n-date { min-width: 320px; gap: 6px; font: 400 20px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap }
-#n-date svg { width: 14px; height: 14px; opacity: .6 }
+#n-datet { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px }
 .search input, select, input[type="date"] { background: rgb(255 255 255 / .1); border-color: transparent; font-weight: 400; color: #fff }
 select option { background: #111; color: #fff }
 .search input::placeholder { color: rgb(255 255 255 / .55) }
@@ -469,6 +469,21 @@ details.bc.one { border: 0 }
 .one > .ginote { text-align: center }
 #night.moving { opacity: .25 }
 #night { transition: opacity .15s }
+
+/* the list of nights: just the dates, with the guest or special under each */
+#listbar .row1 { display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; gap: 0 }
+#listbar .search { grid-column: 2 } #listbar .search svg { display: none }
+#listbar .search input { background: none; border: 0; text-align: center; padding: 8px 0; font-size: 18px }
+#n-cancel { grid-column: 3; justify-self: end; border: 0; padding: 8px 0 }
+#n-cancel:hover { color: var(--accent) }
+#listbar .row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 24px }
+#listbar .row2 :is(select, input) { padding: 5px 8px }
+#bcount { text-align: center }
+#blist { padding-top: 8px }
+.nl { display: block; width: 100%; padding: 9px 0; min-height: 60px; background: none; border: 0; color: #fff; font: 400 17px/1.35 var(--body); text-align: center; cursor: pointer }
+.nl small { display: block; font-size: 14px; color: rgb(255 255 255 / .8); overflow-wrap: anywhere }
+.nl small i { font-style: normal; color: rgb(255 255 255 / .55) }
+.nl:hover { color: var(--accent) }
 
 /* the slider along the bottom, first year to this one */
 .years { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(50px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px); display: flex; align-items: center; gap: 18px; background: rgb(0 0 0 / .98); color: #fff; font-size: 15px; font-variant-numeric: tabular-nums }
@@ -533,14 +548,14 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   #ctl-songs .chips, #ctl-bc .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; white-space: nowrap }
   .chip { flex: none }
   #ctl-songs .search { flex: 1 1 150px } #sort { max-width: 125px }
-  #ctl-bc .row1 { gap: 8px 12px } #ctl-bc .search { order: -2; flex: 1 1 60% } #n-cancel { order: -1; padding: 11px 12px }
+  #listbar .row1 { grid-template-columns: 52px minmax(0, 1fr) 52px } #listbar .row2 { gap: 4px 14px }
   details.bc > summary { gap: 0 12px } .bd { grid-row: span 2 }
-  #ctl-bc label.f > :is(select, input) { padding: 6px 8px }
   .nightbar { justify-content: space-between; margin-inline: -12px } #n-date { min-width: 0; flex: 1; font-size: 18px }
   .nt { padding-top: 18px }
   .years { gap: 14px }
 }
-@media (max-height: 480px) { .top, .controls { position: static } }   /* a phone on its side: the list needs the room */
+.top, .controls { overflow-anchor: none }   /* turning a phone: hold on to the list, not to these bars (it jumped back to 1998) */
+@media (max-height: 480px) { .top, .controls { top: -9999px } }   /* a phone on its side: the list needs the room */
 </style>
 </head>
 <body>
@@ -596,18 +611,18 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     <div id="ctl-bc">
       <div class="nightbar" id="nightbar">
         <button class="step" type="button" id="n-prev" aria-label="The night before" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4 6.500 10l6 6"/></svg></button>
-        <button type="button" id="n-date" title="All nights"><span id="n-datet">Loading…</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
+        <button type="button" id="n-date" title="All nights"><span id="n-datet">Loading…</span></button>
         <button class="step" type="button" id="n-next" aria-label="The night after" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.500 4l6 6-6 6"/></svg></button>
       </div>
       <div id="listbar" hidden>
       <div class="row1">
-        <label class="f" for="year">Year <select id="year"></select></label>
-        <label class="f" for="jump">Go to date <input type="date" id="jump" min="1998-01-01" autocomplete="off"></label>
         <label class="search" for="bq">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
-          <input id="bq" type="search" placeholder="Search every broadcast, e.g. Michael Jackson, Hottest 100, Christmas" autocomplete="off" aria-label="Filter broadcasts by title or special">
+          <input id="bq" type="search" placeholder="Search guests &amp; specials" autocomplete="off" aria-label="Filter broadcasts by title or special">
         </label>
         <button class="btn" type="button" id="n-cancel">Cancel</button>
+      </div>
+      <div class="row2">
         <div class="chips" role="group" aria-label="Show broadcasts">
           <button class="chip" id="k-all" aria-pressed="true">All nights</button>
           <button class="chip" id="k-sp" aria-pressed="false">Specials</button>
@@ -616,6 +631,8 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
           <button class="chip" id="k-new" aria-pressed="false">New Music</button>
           <button class="chip" id="k-vault" aria-pressed="false">The VAULT</button>
         </div>
+        <label class="f" for="year">Year <select id="year"></select></label>
+        <label class="f" for="jump">Go to date <input type="date" id="jump" min="1998-01-01" autocomplete="off"></label>
       </div>
       <div class="count" id="bcount">Loading broadcasts…</div>
       </div>
@@ -1483,6 +1500,27 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     $("letters").innerHTML = ["#", ..."abcdefghijklmnopqrstuvwxyz"].map(c =>
       `<button data-k="${first[c] ?? ""}" ${keyed && c in first ? "" : "disabled"} aria-label="Jump to ${c === "#" ? "numbers and symbols" : c.toUpperCase()}">${c.toUpperCase()}</button>`).join("");
   }
+  /* turning a phone: the list keeps its place (browsers lost it, jumping back towards the top). The row at the top of the
+     screen is noted whenever scrolling stops, and put back there once the page has its new shape. */
+  let keepW = innerWidth, keepRow = null, keepT;
+  function noteRow() {
+    if (innerWidth !== keepW || document.querySelector("dialog[open]")) return;
+    const y = stuck();
+    if (mode === "songs") { const k = (y - listEl.getBoundingClientRect().top) / ROW; keepRow = k > 0 ? { k } : null; return; }
+    const el = document.elementFromPoint(innerWidth / 2, y + 40), row = el && el.closest(".nl, ol.tracks .tr");
+    keepRow = row ? { row, d: row.getBoundingClientRect().top - y } : null;
+  }
+  addEventListener("scroll", () => { clearTimeout(keepT); keepT = setTimeout(noteRow, 100); }, { passive: true });
+  addEventListener("resize", () => {
+    if (innerWidth === keepW) return;
+    const r = keepRow, back = () => {
+      if (!r || document.querySelector("dialog[open]")) return;
+      if (r.k != null && mode === "songs") window.scrollTo({ top: listEl.getBoundingClientRect().top + window.scrollY + r.k * ROW - stuck() });
+      else if (r.row && r.row.isConnected && r.row.offsetParent) window.scrollTo({ top: r.row.getBoundingClientRect().top + window.scrollY - stuck() - Math.min(r.d, innerHeight / 3) });
+    };
+    clearTimeout(keepT); requestAnimationFrame(back);
+    keepT = setTimeout(() => { back(); keepW = innerWidth; noteRow(); }, 250);
+  });
   $("letters").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     const top = listEl.getBoundingClientRect().top + window.scrollY - stuck();
@@ -1699,7 +1737,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
 
   // the Year menu: a year, or null for "All years" (the default, so a search finds broadcasts from any year)
   const selYear = () => $("year").value === "all" ? null : +$("year").value;
-  function yearUI() { $("bq").placeholder = selYear() == null ? "Search every broadcast, e.g. Michael Jackson, Hottest 100, Christmas" : `Search ${selYear()}, e.g. Bowie, Hottest 100, Christmas`; }
+  function yearUI() { $("bq").placeholder = selYear() == null ? "Search guests & specials" : `Search guests & specials in ${selYear()}`; }
   function renderYear(year) {
     yearUI();
     const q = fold($("bq").value.trim()), inY = year == null ? "all years" : year;
@@ -1708,21 +1746,18 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     const nsp = items.filter(b => b.kind).length;
     $("bcount").textContent = `${fmt(items.length)} broadcast${items.length === 1 ? "" : "s"} in ${inY} · ${fmt(nsp)} special${nsp === 1 ? "" : "s"} · ${fmt(items.reduce((t, b) => t + b.tr.length, 0))} plays`;
     if (!items.length) { $("blist").innerHTML = `<div class="empty">No ${bkind === "guest" ? "guest programmer nights" : bkind === "sp" ? "specials" : bkind === "charts" ? "Charts episodes" : bkind === "new" ? "New Music episodes" : bkind === "vault" ? "VAULT nights" : "broadcasts"} in ${inY}${q ? ` match “${esc($("bq").value)}”` : ""}.</div>`; return; }
-    let html = "", curM = 0;
-    const perMonth = {}, ym = b => Math.floor(b.date / 100);   // month headings carry their own year (All years lists every year)
-    items.forEach(b => { perMonth[ym(b)] = (perMonth[ym(b)] || 0) + 1; });
-    for (const b of items) {
-      const m = ym(b);
-      if (m !== curM) { curM = m; html += `<h2 class="month">${MONTHS_L[m % 100 - 1]} ${Math.floor(m / 100)} <small>${perMonth[m]} broadcast${perMonth[m] === 1 ? "" : "s"}</small></h2>`; }
-      html += summaryHTML(b, "b-" + b.i, false);
-    }
+    const html = items.map(b => { const on = whatsOn(b), w = B[b.i - 1], x = B[b.i + 1], twin = (w && w.date === b.date) || (x && x.date === b.date);
+      return `<button type="button" class="nl" id="b-${b.i}" data-n="${b.i}">${longDate(b.date)}<small>${esc(on)}${twin && slotOf(b) ? `<i>${on ? " · " : ""}${slotOf(b)}</i>` : ""}</small></button>`; }).join("");
     $("blist").innerHTML = html;
   }
   /* ---------- one night at a time (the original Rageaholic) ----------
      The page opens on the newest night. The slider along the bottom has one step per playlist and only loads the night
      when it's let go, as the old app did; pressing the date opens the list of every night (search, year, filters). */
   let night = null, listOpen = false, listY = null;
-  const longDate = n => { const [y, m, d] = ymd(n); return `${new Date(y, m - 1, d).toLocaleDateString("en-AU", { weekday: "long" })}, ${d} ${MONTHS_L[m - 1]} ${y}`; };
+  const longDate = n => { const [y, m, d] = ymd(n); return `${["Sun", "Mon", "Tues", "Wednes", "Thurs", "Fri", "Satur"][new Date(y, m - 1, d).getDay()]}day, ${d} ${MONTHS_L[m - 1]} ${y}`; };
+  // what a night was, in plain words; and which showing it is ("night, ABC Entertains") when a date has more than one
+  const whatsOn = b => b.kind ? spParts(b).map(([k, s]) => k === 2 && !/guest|program/i.test(s) ? `${s} guest programs rage` : s).join(" · ") : b.sp || "";
+  const slotOf = b => [(/\b(morning|night)\b/i.exec(b.title) || [""])[0].toLowerCase(), (/\bon (ABC.*)$/i.exec(b.title) || [])[1]].filter(Boolean).join(", ").replace(/[<>&]/g, "");
   function nightUI() {
     const inB = mode === "broadcasts", one = inB && !listOpen;
     $("nightbar").hidden = $("night").hidden = !one; $("listbar").hidden = $("blist").hidden = one;
@@ -1735,7 +1770,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     const b = B[i], n = b.tr.reduce((t, x) => t + 1 + (includesOf.get(x) || []).length, 0);
     dateUI(i); $("yr").value = i; $("yr").setAttribute("aria-valuetext", longDate(b.date));
     $("night").classList.remove("moving");
-    $("night").innerHTML = `<div class="nt">${spHTML(b)}<small>${n} songs${effective("archived")[linkOf(b, false)] ? ' · <span title="A full recording of this broadcast exists">Archived</span>' : ""}</small></div><details class="bc one" data-key="b-${i}" open><summary></summary></details>`;
+    $("night").innerHTML = `<div class="nt">${whatsOn(b) ? `<p>${esc(whatsOn(b))}</p>` : ""}<small>${esc(b.title || "Playlist")}</small><small>${n} songs${effective("archived")[linkOf(b, false)] ? ' · <span title="A full recording of this broadcast exists">Archived</span>' : ""}</small></div><details class="bc one" data-key="b-${i}" open><summary></summary></details>`;
     fillBroadcast($("night").querySelector("details"));
   }
   function showList(focus) {
@@ -1762,7 +1797,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   }).catch(() => {});
   $("home").onclick = e => { e.preventDefault(); loadBroadcasts().then(() => goBroadcast(B.length - 1)).catch(() => {}); };
   // the list: a press on a row opens that night
-  $("blist").addEventListener("click", e => { const s = e.target.closest("summary"); if (!s) return; e.preventDefault(); listY = window.scrollY; goBroadcast(+s.parentElement.dataset.key.slice(2)); });
+  $("blist").addEventListener("click", e => { const s = e.target.closest("[data-n]"); if (!s) return; listY = window.scrollY; goBroadcast(+s.dataset.n); });
   let upOpen = null;          // upcoming broadcast to open next time the list is drawn (from a link)
   function renderUpcoming() {
     $("ucount").textContent = U.length ? `${U.length} playlist${U.length === 1 ? "" : "s"} posted by the ABC ahead of time · they count as plays once they air` : "Nothing posted yet";
