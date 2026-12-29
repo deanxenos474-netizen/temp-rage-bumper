@@ -535,6 +535,15 @@ dialog::backdrop { background: rgb(0 0 0 / .8) }
 .tvnow small, .picks small { font: 400 13px var(--body) }
 .wanted { border: 0; padding: 16px 0 } .wanted h2 { font: 600 20px var(--body) }
 .faq summary { font-weight: 600 }
+/* information + FAQ in one: the original's "i" page, plain centred text over the whole screen, a press outside the text closes it */
+.tools .info { font-size: 21px }
+#faq { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; background: rgb(0 0 0 / .96); overscroll-behavior: contain }
+html:has(#faq[open]) { overflow: hidden }
+#faq::backdrop { background: none }
+#faq .d-in { max-width: 640px; margin: 0 auto; padding: 64px 20px 60px; gap: 0 }
+#faq .x { position: fixed; top: 6px; right: 10px; width: 44px; height: 44px; z-index: 1 }
+.about { text-align: center; font-size: 19px; line-height: 1.5 } .about p { margin: 0 0 24px } .about a { color: #fff; text-underline-offset: 4px }
+#faq h2 { margin: 26px 0 14px; text-align: center; font: 400 22px var(--body) }
 .edbar { background: #1c1c1c; color: #fff } .edbar .btn { background: none; color: #fff } .edbar .btn.go { background: #fff; color: #000; border-color: #fff }
 footer { max-width: none; color: rgb(255 255 255 / .55) }
 footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 600 }
@@ -571,7 +580,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   <div class="tools">
     <button type="button" id="go-search" aria-label="Search" title="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17.5 17.5"/></svg></button>
     <button type="button" id="go-shuffle" aria-label="Shuffle: a random night" title="A random night"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5h3.2c1.4 0 2.4.8 3.1 1.9l2.6 4.8c.7 1.2 1.7 1.9 3.1 1.9H18M2 14.5h3.2c1.200 0 2.200-.6 2.900-1.500M11.300 7c.700-.900 1.600-1.500 2.700-1.500H18M15.500 3l2.500 2.500L15.500 8M15.500 11.700l2.500 2.400-2.500 2.500"/></svg></button>
-    <a href="#faq">FAQ</a>
+    <a href="#faq" class="info" aria-label="Information and FAQ" title="Information and FAQ">i</a>
     <a class="acc-tab" href="#account" id="acc-tab">Log in</a>
   </div>
 </header>
@@ -671,7 +680,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     <a href="https://www.abc.net.au/rage/playlist" target="_blank" rel="noopener">abc.net.au/rage/playlist</a> (2007 to now). For each week the fuller source was used.
     Only a few nights since 1998 are missing from both. Videos play from YouTube. A fan archive, not affiliated with the ABC.
     <span id="media-note"></span>
-    <a href="#faq" style="color:var(--accent)">FAQ</a> ·
+    <a href="#faq" style="color:var(--accent)">Information &amp; FAQ</a> ·
     <a href="#wanted" style="color:var(--accent)">Got footage? Help fill the gaps</a>
     <button class="admin" id="adm-open" type="button" hidden>Admin login</button>
   </footer>
@@ -848,14 +857,17 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   </div>
 </dialog>
 
-<dialog id="faq" aria-labelledby="faq-title">
+<dialog id="faq" aria-label="Information and FAQ">
   <div class="d-in">
-    <div class="d-head nocover">
-      <div><h2 id="faq-title">Frequently asked questions</h2></div>
-      <button class="x" id="faq-close" aria-label="Close">×</button>
+    <button class="x" id="faq-close" aria-label="Close">×</button>
+    <div class="about">
+      <p>Rageaholic pulls together every Rage playlist from the last 20 years and lets you watch your favourite music videos.</p>
+      <p>Thanks to <a href="https://rageagain.com" target="_blank" rel="noopener">rageagain.com</a> and rage.d14n.org for inspiration and data.</p>
+      <p>Original by <a href="http://brockkenzler.com/" target="_blank" rel="noopener">Brock Kenzler</a> &amp; Michael Henderson.</p>
     </div>
+    <h2 id="faq-title">FAQ</h2>
     <div class="faq">
-      <details open>
+      <details>
         <summary>I have rage footage to send</summary>
         <p>We're mainly after recordings of rage broadcasts, whether it's last weekend or a VHS from 1987: a whole night is best, but part of one helps too. Home recordings are perfect, rage logo and all. Tell us which broadcast it is and how you recorded it, and we'll get back to you by email.</p>
         <div class="actions"><button class="btn primary" type="button" data-faq-send="footage">Tell us about your recording</button></div>
@@ -4153,7 +4165,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   $("wanted-go").onclick = () => openFootage("");
   $("unconf-go").onclick = () => openFootage("", true);
   $("ff-close").onclick = () => $("ff").close();
-  // FAQ: opened from the footer (#faq); closing it clears the hash so the link works again
+  // information + FAQ: opened by the "i" and from the footer (#faq); closing it clears the hash so the link works again
   /* ---------- visitor accounts (Supabase project "Rageaholic", owner 29 Dec 2026) ----------
      Accounts with an email address and a password (owner: no emailed log-in links). Create account, log in,
      forgot password (emails a reset link), change password, log out. Features that use the account (song
@@ -4340,6 +4352,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   else if (sbStored()) sb().then(c => c.auth.getSession()).then(({ data }) => accSet(data.session)).catch(() => {});
 
   $("faq-close").onclick = () => $("faq").close();
+  $("faq").addEventListener("click", e => { if (e.target === $("faq")) $("faq").close(); });
   $("faq").addEventListener("close", () => { if (location.hash === "#faq") { history.replaceState(null, "", location.pathname + location.search); lastHash = ""; } });
   // 24/7 channels "coming soon" page (#channels), same open/close pattern as the FAQ
   $("ch-close").onclick = () => $("channels").close();
