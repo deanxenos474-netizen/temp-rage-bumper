@@ -11,6 +11,7 @@
 <meta name="description" content="Rageaholic: every song, interview and clip played on ABC's rage since 1998, with play counts, every broadcast's playlist, and the music videos.">
 <link rel="icon" href="/favicon.png?v=5" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
+<link rel="preload" as="image" href="/loading.gif" media="(prefers-reduced-motion: no-preference)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
@@ -541,6 +542,12 @@ dialog::backdrop { background: rgb(0 0 0 / .8) }
 html:has(#faq[open]) { overflow: hidden }
 #faq::backdrop { background: none }
 #faq .d-in { max-width: 640px; margin: 0 auto; padding: 64px 20px 60px; gap: 0 }
+#boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgb(0 0 0 / .85); text-align: center }
+#boot[hidden] { display: none }
+body:has(#boot:not([hidden])) :is(main, #nightbar) { visibility: hidden }   /* half-empty page: only the bar and background show through */
+#boot img { display: block; width: 310px; height: 220px; margin: 0 auto }
+#boot p { margin: 16px 0 0; font-size: 17px; color: #fff }
+@media (max-width: 760px), (max-height: 480px) { #boot img { width: 155px; height: 110px } }
 #faq .x { position: fixed; top: 6px; right: 10px; width: 44px; height: 44px; z-index: 1 }
 .about { text-align: center; font-size: 19px; line-height: 1.5 } .about p { margin: 0 0 24px } .about a { color: #fff; text-underline-offset: 4px }
 #faq h2 { margin: 26px 0 14px; text-align: center; font: 400 22px var(--body) }
@@ -568,6 +575,9 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
 </style>
 </head>
 <body>
+<!-- the original site's loading screen: same moving picture (from the old app), sizes and dimming (owner, 30 Dec 2026) -->
+<div id="boot" role="status"><div><picture><source srcset="/loading-still.png" media="(prefers-reduced-motion: reduce)"><img src="/loading.gif" alt=""></picture><p>Loading...</p></div></div>
+<script>setTimeout(() => document.getElementById("boot").hidden = true, 20000);   /* never stuck, whatever goes wrong */</script>
 
 <header class="top">
   <h1><a href="#" id="home" aria-label="rageaholic: the latest night"><img class="logo" src="/rageaholic-logo.png?v=1" alt="rageaholic" width="900" height="174"></a></h1>
@@ -4545,8 +4555,9 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   const picksP = PICKS_ON ? getJSON("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/picks.json", { cache: "no-cache" }).then(d => { if (d && d.cards && d.songs) picks = d; }) : Promise.resolve();
   Promise.all([songsP, mediaP, adminP, picksP]).then(() => { refreshAll();
     /* get YouTube's player ready before anyone presses play */ if ([...media.values()].some(m => m.yt)) loadYT().catch(() => {});
-    if (wantLogin && !admin) openAccount(); routeHash(); if (night == null && !/^#[bu]-\d/.test(location.hash)) firstNight(); loadBroadcasts().catch(() => {}); })
-    .catch(err => { listEl.innerHTML = $("night").innerHTML = `<div class="empty">The song list didn't load (${esc(String(err.message || err))}). Reload the page to try again.</div>`; $("count").textContent = ""; });
+    if (wantLogin && !admin) openAccount(); routeHash(); if (night == null && !/^#[bu]-\d/.test(location.hash)) firstNight(); return mode === "songs" ? 0 : loadBroadcasts().catch(() => {}); })
+    .catch(err => { listEl.innerHTML = $("night").innerHTML = `<div class="empty">The song list didn't load (${esc(String(err.message || err))}). Reload the page to try again.</div>`; $("count").textContent = ""; })
+    .then(() => { $("boot").hidden = true; });
 })();
 </script>
 </body>
