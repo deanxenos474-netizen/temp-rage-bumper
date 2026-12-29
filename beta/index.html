@@ -1356,14 +1356,14 @@ ol.steps a { color: var(--accent) }
   let songsV, fresh = ""; try { fresh = sessionStorage.getItem(FRESH_KEY) || ""; } catch {}
   const getData = (file, bust) => fetch(file + (bust ? `?f=${bust}` : ""), { cache: bust ? "reload" : "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const matched = async d => {
-    if (d.v !== songsV) d = await getData("https://reraged.com/broadcasts.json", Date.now());
+    if (d.v !== songsV) d = await getData("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/broadcasts.json", Date.now());
     if (d.v === songsV) { if (fresh) try { sessionStorage.removeItem(FRESH_KEY); } catch {} return d; }
     if (!fresh) { let ok = false; try { sessionStorage.setItem(FRESH_KEY, Date.now()); ok = true; } catch {} if (ok) { location.reload(); return new Promise(() => {}); } }
     try { sessionStorage.removeItem(FRESH_KEY); } catch {}
     throw new Error("the playlists and songs are from different updates");
   };
   function loadBroadcasts() {
-    if (!bLoading) bLoading = songsP.then(() => getData("https://reraged.com/broadcasts.json", fresh)).then(matched).then(d => {
+    if (!bLoading) bLoading = songsP.then(() => getData("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/broadcasts.json", fresh)).then(matched).then(d => {
       // rk: chart numbers in countdown playlists, [[position in the running order, number(, 1 = ARIA Top 50: gets the Top 50 look)], ...]
       // segs: Saturday morning segments [[position, "charts" | "vault" | "lav" | "new" | "guest" | ...]] (tools/sitebuild.py)
       B = d.lists.map(([date, title, url, tr, sp, kind, rk, credit, segs], i) => ({ i, date, title, url, tr, segs: Array.isArray(segs) && segs.length ? segs : null, credit: credit || "", sp: sp || "", kind: kind || 0, rk: rk ? new Map(rk.map(([p, n]) => [p, n])) : null, rg: rk ? new Set(rk.filter(r => r[2]).map(r => r[0])) : null, hay: fold(`${title} ${sp || ""}`) }));
@@ -2678,11 +2678,11 @@ ol.steps a { color: var(--accent) }
   /* ---------- watch a whole broadcast ----------
      A full episode opens with the rage titles and ends with the closing credits (clips/intro.mp4, clips/credits.mp4). */
   const BUMPERS = {
-    intro:   { bumper: "intro",   a: "rage", t: "Opening titles",  i: null, sid: null, m: { video: "https://reraged.com/clips/intro.mp4", bare: true } },
-    credits: { bumper: "credits", a: "rage", t: "Closing credits", i: null, sid: null, m: { video: "https://reraged.com/clips/credits.mp4", bare: true } },
+    intro:   { bumper: "intro",   a: "rage", t: "Opening titles",  i: null, sid: null, m: { video: "clips/intro.mp4", bare: true } },
+    credits: { bumper: "credits", a: "rage", t: "Closing credits", i: null, sid: null, m: { video: "clips/credits.mp4", bare: true } },
   };
   // rage's short station bumpers, played between songs after every 3rd video (not listed in the running order)
-  const STINGS = ["https://reraged.com/clips/bumper1.mp4", "https://reraged.com/clips/bumper2.mp4"], STING_EVERY = 3;
+  const STINGS = ["clips/bumper1.mp4", "clips/bumper2.mp4"], STING_EVERY = 3;
   // rage's long (40.6 s, King Crimson; clean 4:3 copy from the 8 Nov 2024 Quincy night since 17 Dec 2026) bumper, in place of the short one, where a night leaves a special part for regular
   // rage. Seen on air (owner, 13 Dec 2026): straight after No. 1 of rage FIFTY (12 Dec 2026) and after the Mike Love part
   // of "Andy Taylor Tribute, Mike Love Tribute, New Music Show" (4 Dec 2026). Saturday morning segment seams stay off
@@ -2730,16 +2730,16 @@ ol.steps a { color: var(--accent) }
   }
   // rage's "SPECIAL" card (from the Vault): on a night billed as a special it plays straight after the opening titles,
   // like a bumper (not listed in the running order)
-  const SPECIAL_CARD = "https://reraged.com/clips/Rage%20Special%20Logo.mp4";
+  const SPECIAL_CARD = "clips/Rage%20Special%20Logo.mp4";
   // rage's charts clip: on a Charts night it plays after the titles too (after the SPECIAL card if the night has both)
-  const CHARTS_CARD = "https://reraged.com/clips/Rage%20Charts%20Clip%201.mp4";
+  const CHARTS_CARD = "clips/Rage%20Charts%20Clip%201.mp4";
   // rage's "In Memory Of / NAME / born - died" card opens every tribute (owner's report, Nov 2026). The cards are made
   // by tools/memorial_card.py from data/tributes.json (laid out from the Molly Meldrum one rage aired). A show that is
   // only the tribute starts with it, straight after the titles (and the SPECIAL card); in a show with other parts
   // (two or three tributes, a guest programmer, the VAULT) it plays just before that person's first clip
   // rage's VAULT intro (owner's upload, 16 Nov 2026): a night that is the VAULT ("The VAULT: Stranger Things", "Vault Guest
   // Programmer: Bluejuice (2010)") gets it after the titles; a Saturday morning with a VAULT segment, just before its first clip
-  const VAULT_CARD = "https://reraged.com/clips/Rage%20Vault%20Intro.mp4";
+  const VAULT_CARD = "clips/Rage%20Vault%20Intro.mp4";
   const CARDS = { special: { video: SPECIAL_CARD, t: "Special" }, charts: { video: CHARTS_CARD, t: "Charts" }, vault: { video: VAULT_CARD, t: "The VAULT" } };
   function vaultCard(b) {   // { at: item position (0 = after the titles) } or null
     if (!/\bvault\b/i.test(b.sp || "")) return null;
@@ -2748,7 +2748,7 @@ ol.steps a { color: var(--accent) }
     return /^\s*(the\s+)?vault\b/i.test(b.sp) ? { at: 0 } : null;   // a night that starts with the VAULT
   }
   let TRIBUTES = [];
-  fetch("https://reraged.com/data/tributes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
+  fetch("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/data/tributes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
     .then(d => { if (d) TRIBUTES = d.people.filter(p => p.card && p.born); });
   const TRIBUTE_WORD = /tribute|\bvale\b|remembers/i;
   function tributeCards(b, songs) {   // [{ at: song position, video, t }]
@@ -2779,10 +2779,10 @@ ol.steps a { color: var(--accent) }
      Everything loads while the song before it plays; if the background isn't in by then the guide is skipped, never stalls. */
   const NNL_FROM = 20260101;   // first Saturday that gets guides (rage's guide is on the owner's 2026 recordings)
   const NNL = {   // by number of panels: background, frame rate, last frame, spin starts (frames), label cap tops by slot
-    1: { bg: "https://reraged.com/clips/nnl/nnl1.mp4?v=2", fps: 25.1, last: 248, spins: [], caps: [250] },
-    2: { bg: "https://reraged.com/clips/nnl/nnl2.mp4?v=2", fps: 25.05, last: 372, spins: [165.83], caps: [250, 297] },
-    3: { bg: "https://reraged.com/clips/nnl/nnl3.mp4?v=2", fps: 25.05, last: 497, spins: [144.99, 311.80], caps: [250, 297, 342] },
-    4: { bg: "https://reraged.com/clips/nnl/nnl4.mp4?v=2", fps: 25.04, last: 622, spins: [135.0, 291.8, 447.8], caps: [250, 297, 342, 388], occ: 2 },
+    1: { bg: "clips/nnl/nnl1.mp4?v=2", fps: 25.1, last: 248, spins: [], caps: [250] },
+    2: { bg: "clips/nnl/nnl2.mp4?v=2", fps: 25.05, last: 372, spins: [165.83], caps: [250, 297] },
+    3: { bg: "clips/nnl/nnl3.mp4?v=2", fps: 25.05, last: 497, spins: [144.99, 311.80], caps: [250, 297, 342] },
+    4: { bg: "clips/nnl/nnl4.mp4?v=2", fps: 25.04, last: 622, spins: [135.0, 291.8, 447.8], caps: [250, 297, 342, 388], occ: 2 },
   };
   const NNL_SPIN = 11.663, NNL_SPIN_LEN = 360 / NNL_SPIN;            // degrees per frame; a full turn in 30.87 frames
   const NNL_FLY = { end: 13.2, dx: 105.85, ds: 0.0662 };              // opening fly-in: slides left and shrinks
@@ -4209,7 +4209,7 @@ ol.steps a { color: var(--accent) }
     // most up to date first: on a tie (older files have no time stamp) the earlier one in this list wins
     if (tok) list.push(getJSON(`https://api.github.com/repos/${owner}/${repo}/contents/media.json?ref=main`, { cache: "no-store", headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github.raw+json" } }));
     list.push(getJSON(`https://raw.githubusercontent.com/${owner}/${repo}/main/media.json`, { cache: "no-cache" }));
-    list.push(getJSON("https://reraged.com/media.json", { cache: "no-cache" }));
+    list.push(getJSON("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/media.json", { cache: "no-cache" }));
     return list;
   };
   const mediaP = Promise.all(mediaSources()).then(all => {
@@ -4218,7 +4218,7 @@ ol.steps a { color: var(--accent) }
     const d = clipLinks(ok.reduce((best, x) => (x.saved || "") > (best.saved || "") ? x : best));   // newest publish (copies without a stamp count as oldest); GitHub clip links moved to Cloudflare
     published = { media: d.media || {}, merges: d.merges || {}, edits: d.edits || {}, includes: d.includes || {}, settings: d.settings || {}, intros: d.intros || {}, charts: d.charts || {}, guides: d.guides || {}, archived: d.archived || {}, guestIntros: d.guestIntros || {}, channels: d.channels || {}, chanSongs: d.chanSongs || {}, chanIntros: d.chanIntros || {}, extras: d.extras || {} };
   });
-  const songsP = getData("https://reraged.com/songs.json", fresh).then(d => {
+  const songsP = getData("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/songs.json", fresh).then(d => {
     songsV = d.v;
     const A = d.artists, L = d.labels;
     S = d.songs.map((r, i) => {
@@ -4238,7 +4238,7 @@ ol.steps a { color: var(--accent) }
     adminCfg = d && d.hash && d.salt && d.iter ? d : null;
     // edit mode now comes from the logged-in account (accCheckAdmin), not the old password
   });
-  const picksP = PICKS_ON ? getJSON("https://reraged.com/picks.json", { cache: "no-cache" }).then(d => { if (d && d.cards && d.songs) picks = d; }) : Promise.resolve();
+  const picksP = PICKS_ON ? getJSON("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/picks.json", { cache: "no-cache" }).then(d => { if (d && d.cards && d.songs) picks = d; }) : Promise.resolve();
   Promise.all([songsP, mediaP, adminP, picksP]).then(() => { refreshAll();
     /* get YouTube's player ready before anyone presses play */ if ([...media.values()].some(m => m.yt)) loadYT().catch(() => {});
     if (wantLogin && !admin) openAccount(); routeHash(); loadBroadcasts().catch(() => {}); })
