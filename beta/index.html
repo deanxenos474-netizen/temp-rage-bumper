@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">   <!-- no viewport-fit=cover: YouTube's player then left a notch-wide gap inside its frame on a phone held sideways, squashing the picture (29 Dec 2026) -->
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
@@ -18,23 +19,15 @@
 <link rel="preconnect" href="https://f.vimeocdn.com">
 <link rel="preconnect" href="https://i.vimeocdn.com">
 <link rel="preconnect" href="https://iframe.mediadelivery.net">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600&display=swap">
 <style>
-/* Layout: a late-night TV guide. Masthead with the yearly signal, sticky control strip, then the song index, the broadcast log, or what's coming up. */
-:root {
-  --bg: #f2f3f9; --surface: #ffffff; --raise: #e7e9f4; --fg: #141729; --muted: #5b6183;
-  --line: #d6d9ea; --accent: #1b66d1; --hot: #c3246c; --bar: #9fb9e6; --ok: #1d7a4c; --bad: #b3261e; --warn: #9a5b00;
-  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0b0d18; --surface: #12152a; --raise: #1a1e37; --fg: #e8ebf8; --muted: #8d94b8;
-  --line: #262b4a; --accent: #6ab6ff; --hot: #ff5ea8; --bar: #33508a; --ok: #5fd39a; --bad: #ff8a80; --warn: #ffc46b; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0b0d18; --surface: #12152a; --raise: #1a1e37; --fg: #e8ebf8; --muted: #8d94b8;
-  --line: #262b4a; --accent: #6ab6ff; --hot: #ff5ea8; --bar: #33508a; --ok: #5fd39a; --bad: #ff8a80; --warn: #ffc46b; color-scheme: dark }
+/* Shared styles first; the Rageaholic look is the block at the end. */
+:root {   /* black, white and the logo's blue; dark only */
+  --bg: #000; --surface: #0a0a0a; --raise: rgb(255 255 255 / .1); --fg: #fff; --muted: rgb(255 255 255 / .65);
+  --line: rgb(255 255 255 / .2); --accent: #6fa8ff; --hot: #6fa8ff; --bar: rgb(255 255 255 / .35); --ok: #6fa8ff; --bad: #ff8a80; --warn: #e8c37a;
+  --display: "Titillium Web", system-ui, sans-serif; --body: var(--display); --mono: var(--display);
+  --bar-h: 50px; --stick: 50px; color-scheme: dark }
+@media (max-width: 760px) { :root { --stick: 40px } }
 
 * { box-sizing: border-box }
 html { padding-top: env(safe-area-inset-top, 0px) }
@@ -419,36 +412,158 @@ ol.steps a { color: var(--accent) }
   .queue { max-height: 40vh }
 }
 @media (prefers-reduced-motion: no-preference) { .item, ol.tracks button.tr { transition: background .12s } }
+
+/* ===== the Rageaholic look (Dec 2026) =====
+   Modelled on the original Rageaholic: its Android layouts (50px bars in 95% black, Titillium Web, white on black, the
+   date in the top bar, a white 1998-to-now slider along the bottom) over the 1999 rage website's background.
+   Kept in one block after the shared styles so changes merged in from the main site stay easy. */
+html { background: #000 }
+body { background: none; font-size: 16px; line-height: 1.4 }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #000 url("/bg.jpg") center / cover no-repeat; opacity: .85; pointer-events: none }   /* fixed box, not background-attachment: iPhones don't do that one */
+:is(dialog, .btn, .chip, .search input, select, input, textarea, .thumb, .d-cover, .facts div, .queue, .edit, .wanted, .picks button, .dates button, .line code, .x, .tag, .badge, .player, .fsb, .pmsg a, .pmsg button, .introdates, .nnlg, .segrow, .chpick, .chcard img, .chnothumb, ol.tracks .tr, .letters button, .acc .st) { border-radius: 0 !important }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 7; display: flex; align-items: center; gap: 0 28px; height: var(--bar-h); padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); background: rgb(0 0 0 / .98) }
+.top h1 { flex: 1 1 0; margin: 0; line-height: 0; font-size: 0 }
+.top h1 a { display: inline-block }
+.top h1 img.logo { height: 28px; width: auto; max-width: none }
+.views { border: 0; gap: 22px; height: 100% }
+.views :is(button, a.faq-tab) { height: 100%; display: inline-flex; align-items: center; margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; position: static; align-self: auto; color: rgb(255 255 255 / .65); font: 400 16px var(--body); text-decoration: none; white-space: nowrap }
+.views a.ch-tab { margin: 0 }
+.views :is(button, a):hover { color: #fff }
+.views button[aria-selected="true"] { color: #fff; background: linear-gradient(#fff, #fff) bottom / 100% 2px no-repeat }
+.views .pill { background: none; color: rgb(255 255 255 / .5); font: 400 12px var(--body); padding: 0; margin-left: 5px; border-radius: 0 }
+.tools { flex: 1 1 0; display: flex; justify-content: flex-end; align-items: center; gap: 4px }
+.tools :is(a, button) { height: 44px; min-width: 40px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: #fff; font: 400 15px var(--body); text-decoration: none; cursor: pointer; white-space: nowrap }
+.tools :is(a, button):hover { color: var(--accent) }
+.tools svg, .nightbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+
+/* the strip under it: the date (night view) or the search row */
+.controls { top: var(--stick); background: rgb(0 0 0 / .98); border: 0; padding-block: 8px }
+.controls.night { padding-block: 0 }
+.nightbar { display: flex; justify-content: center; align-items: center; height: 48px }
+.nightbar button { height: 48px; background: none; border: 0; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center }
+.nightbar .step { width: 48px }
+.nightbar button:hover { color: var(--accent) } .nightbar button:disabled { opacity: .25; cursor: default; color: #fff }
+#n-date { min-width: 320px; gap: 6px; font: 400 20px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap }
+#n-date svg { width: 14px; height: 14px; opacity: .6 }
+.search input, select, input[type="date"] { background: rgb(255 255 255 / .1); border-color: transparent; font-weight: 400; color: #fff }
+select option { background: #111; color: #fff }
+.search input::placeholder { color: rgb(255 255 255 / .55) }
+.chips { gap: 4px 16px }
+.chip { border: 0; padding: 8px 0; font: 400 15px var(--body); color: rgb(255 255 255 / .6) }
+.chip:hover { color: #fff }
+.chip[aria-pressed="true"] { color: #fff; background: linear-gradient(#fff, #fff) bottom / 100% 2px no-repeat }
+label.f { font: 400 14px var(--body); text-transform: none; letter-spacing: 0 }
+.letters { margin-top: 4px } .letters button { font: 400 14px var(--body) }
+.count { font: 400 13px var(--body); margin-top: 4px }
+
+/* one night */
+.nt { text-align: center; padding: 26px 0 4px; font-size: 18px }
+.nt p { margin: 0 } .nt small { display: block; font-size: 14px; color: rgb(255 255 255 / .8); margin-top: 4px }
+.nt .sp-part { display: inline-block; margin: 0 8px 4px }
+.one > summary { display: none !important }
+details.bc.one { border: 0 }
+.one > .bwatch { justify-content: center; padding-top: 14px }
+.one > .bwatch span { flex-basis: 100%; text-align: center }
+.one > .ginote { text-align: center }
+#night.moving { opacity: .25 }
+#night { transition: opacity .15s }
+
+/* the slider along the bottom, first year to this one */
+.years { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(50px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px); display: flex; align-items: center; gap: 18px; background: rgb(0 0 0 / .98); color: #fff; font-size: 15px; font-variant-numeric: tabular-nums }
+.years input { flex: 1; min-width: 0; height: 50px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; touch-action: none }
+.years input::-webkit-slider-runnable-track { height: 2px; background: #fff }
+.years input::-moz-range-track { height: 2px; background: #fff }
+.years input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: #fff; border: 0 }
+.years input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 0 }
+.years input:active::-webkit-slider-thumb { transform: scale(1.3) }
+body:has(.years:not([hidden])) footer { padding-bottom: 80px }
+body:has(.years:not([hidden])) .edbar { bottom: calc(50px + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px }
+
+/* rows: same set-up as before, in the new clothes */
+.item, details.bc, .queue li button { border-bottom-color: rgb(255 255 255 / .1) }
+.item:hover, ol.tracks button.tr:hover, details.bc > summary:hover, details.bc[open] > summary { background: rgb(255 255 255 / .08) }
+.t .a { font-weight: 600 } .t .s { color: rgb(255 255 255 / .8); font-size: 15px }
+.t .s i { font: 400 13px var(--body); color: rgb(255 255 255 / .5); opacity: 1; margin-left: 3px }
+.n { font: 400 15px var(--body) } .n small { font-size: 12px }
+.thumb { font-weight: 400; color: rgb(255 255 255 / .4); background: rgb(255 255 255 / .07) }
+.thumb .play { right: 0; bottom: 0; width: 15px; height: 15px; border-radius: 0; background: rgb(0 0 0 / .75) }
+.tag, .badge, .badge:is(.guest, .charts, .newm, .vault) { font: 400 12px/1.2 var(--body); letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / .75); background: none; border: 1px solid rgb(255 255 255 / .35); padding: 1px 5px; vertical-align: 1px }
+.tag:is(.new, .debut, .pick, .live, .special, .other, .vid) { color: rgb(255 255 255 / .75); border-color: rgb(255 255 255 / .35) }
+.tag::first-letter, .badge::first-letter { text-transform: uppercase }
+.tag { display: inline-block }
+.rank { font: 600 15px var(--body); color: var(--accent) }
+.month { font: 400 22px var(--body) } .month small { font: 400 13px var(--body) }
+.bd { font: 400 15px var(--body) } .bd b { font-weight: 400; font-size: 13px; text-transform: none; letter-spacing: 0 }
+.bt { font-weight: 400 } .bt small { font: 400 13px var(--body); color: rgb(255 255 255 / .6) }
+.bn, .bwatch, .src { font: 400 13px var(--body) } .bn .arch { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--accent) }
+ol.tracks .tr::before { font: 400 14px var(--body) }
+.ginote { border: 0; padding: 0; font-size: 14px; color: rgb(255 255 255 / .6) } .ginote .alink { font-weight: 400; color: #fff }
+
+/* windows */
+dialog { background: #0a0a0a; border-color: rgb(255 255 255 / .18) }
+dialog::backdrop { background: rgb(0 0 0 / .8) }
+.d-head h2 { font: 600 24px/1.15 var(--body) }
+.x { background: none; font-size: 26px }
+.x:hover { color: var(--accent) }
+.facts div { background: none; padding: 0 }
+.facts dt, .lbl, .genres legend { font: 400 13px var(--body); letter-spacing: 0; text-transform: none }
+.facts dd { font: 400 18px var(--body) }
+.dates button { font: 400 13px var(--body); background: none }
+.btn { font: 400 15px var(--body); background: none; border-color: rgb(255 255 255 / .4) }
+.btn:hover { border-color: #fff }
+.btn.primary { background: #fff; color: #000; border-color: #fff; font-weight: 600 }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent) }
+.verified, .flag, .lowq { font: 400 14px var(--body) }
+.queue li button[aria-current="true"] { background: rgb(255 255 255 / .12); box-shadow: inset 3px 0 0 #fff }
+.tvnow small, .picks small { font: 400 13px var(--body) }
+.wanted { border: 0; padding: 16px 0 } .wanted h2 { font: 600 20px var(--body) }
+.faq summary { font-weight: 600 }
+.edbar { background: #1c1c1c; color: #fff } .edbar .btn { background: none; color: #fff } .edbar .btn.go { background: #fff; color: #000; border-color: #fff }
+footer { max-width: none; color: rgb(255 255 255 / .55) }
+footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 600 }
+
+@media (max-width: 760px) {
+  /* the logo row scrolls away, the pages stay */
+  .top { flex-wrap: wrap; height: auto; top: -46px; gap: 0; padding-inline: 12px }
+  .top h1 { flex: 1 1 auto; height: 46px; display: flex; align-items: center } .top h1 img.logo { height: 24px }
+  .tools { flex: 0 0 auto; gap: 0; margin-right: -8px }
+  .top .views { order: 3; flex: 1 0 100%; height: 40px; justify-content: space-between; gap: 14px }
+  #ctl-songs .chips, #ctl-bc .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; white-space: nowrap }
+  .chip { flex: none }
+  #ctl-songs .search { flex: 1 1 150px } #sort { max-width: 125px }
+  #ctl-bc .row1 { gap: 8px 12px } #ctl-bc .search { order: -2; flex: 1 1 60% } #n-cancel { order: -1; padding: 11px 12px }
+  details.bc > summary { gap: 0 12px } .bd { grid-row: span 2 }
+  #ctl-bc label.f > :is(select, input) { padding: 6px 8px }
+  .nightbar { justify-content: space-between; margin-inline: -12px } #n-date { min-width: 0; flex: 1; font-size: 18px }
+  .nt { padding-top: 18px }
+  .years { gap: 14px }
+}
+@media (max-height: 480px) { .top, .controls { position: static } }   /* a phone on its side: the list needs the room */
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <div>
-      <p class="kicker">ABC rage playlists · Jan 1998 to now<span id="s-upd"></span></p>
-      <h1><img class="logo" src="/rageaholic-logo.png?v=1" alt="rageaholic" width="900" height="174"></h1>
-      <p class="tagline">Every song on rage</p>
-      <p class="stats"><span><b id="s-songs">…</b> songs &amp; clips</span><span><b id="s-plays">…</b> plays</span><span><b id="s-lists">…</b> broadcasts</span><span><b id="s-vids">…</b> with videos</span></p>
-    </div>
-    <figure class="signal">
-      <figcaption>Plays logged per year</figcaption>
-      <svg id="yearly" viewBox="0 0 420 96" role="img" aria-label="Plays per year chart"></svg>
-    </figure>
-  </header>
+<header class="top">
+  <h1><a href="#" id="home" aria-label="rageaholic: the latest night"><img class="logo" src="/rageaholic-logo.png?v=1" alt="rageaholic" width="900" height="174"></a></h1>
   <nav class="views" role="tablist" aria-label="View">
-    <button role="tab" id="v-songs" aria-selected="true">Songs A–Z</button>
-    <button role="tab" id="v-bc" aria-selected="false">By broadcast date</button>
+    <button role="tab" id="v-bc" aria-selected="true">Playlists</button>
+    <button role="tab" id="v-songs" aria-selected="false">Songs</button>
     <button role="tab" id="v-up" aria-selected="false">Upcoming<span class="pill" id="up-n" hidden></span></button>
     <a class="faq-tab ch-tab" href="#channels">Channels<span class="pill">soon</span></a>
-    <a class="faq-tab" href="#faq">FAQ</a>
-    <a class="faq-tab acc-tab" href="#account" id="acc-tab">Log in</a>
   </nav>
-</div>
+  <div class="tools">
+    <button type="button" id="go-search" aria-label="Search" title="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17.5 17.5"/></svg></button>
+    <button type="button" id="go-shuffle" aria-label="Shuffle: a random night" title="A random night"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5.5h3.2c1.4 0 2.4.8 3.1 1.9l2.6 4.8c.7 1.2 1.7 1.9 3.1 1.9H18M2 14.5h3.2c1.200 0 2.200-.6 2.900-1.500M11.300 7c.700-.900 1.600-1.500 2.700-1.500H18M15.500 3l2.500 2.500L15.500 8M15.500 11.700l2.500 2.400-2.500 2.500"/></svg></button>
+    <a href="#faq">FAQ</a>
+    <a class="acc-tab" href="#account" id="acc-tab">Log in</a>
+  </div>
+</header>
 
-<div class="controls">
+<div class="controls night">
   <div class="wrap">
-    <div id="ctl-songs">
+    <div id="ctl-songs" hidden>
       <div class="row1">
         <label class="search" for="q">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
@@ -478,7 +593,13 @@ ol.steps a { color: var(--accent) }
       <nav class="letters" id="letters" aria-label="Jump to letter"></nav>
       <div class="count" id="count">Loading the playlists…</div>
     </div>
-    <div id="ctl-bc" hidden>
+    <div id="ctl-bc">
+      <div class="nightbar" id="nightbar">
+        <button class="step" type="button" id="n-prev" aria-label="The night before" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4 6.500 10l6 6"/></svg></button>
+        <button type="button" id="n-date" title="All nights"><span id="n-datet">Loading…</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
+        <button class="step" type="button" id="n-next" aria-label="The night after" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.500 4l6 6-6 6"/></svg></button>
+      </div>
+      <div id="listbar" hidden>
       <div class="row1">
         <label class="f" for="year">Year <select id="year"></select></label>
         <label class="f" for="jump">Go to date <input type="date" id="jump" min="1998-01-01" autocomplete="off"></label>
@@ -486,8 +607,9 @@ ol.steps a { color: var(--accent) }
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
           <input id="bq" type="search" placeholder="Search every broadcast, e.g. Michael Jackson, Hottest 100, Christmas" autocomplete="off" aria-label="Filter broadcasts by title or special">
         </label>
+        <button class="btn" type="button" id="n-cancel">Cancel</button>
         <div class="chips" role="group" aria-label="Show broadcasts">
-          <button class="chip" id="k-all" aria-pressed="true">All</button>
+          <button class="chip" id="k-all" aria-pressed="true">All nights</button>
           <button class="chip" id="k-sp" aria-pressed="false">Specials</button>
           <button class="chip" id="k-guest" aria-pressed="false">Guest programmers</button>
           <button class="chip" id="k-charts" aria-pressed="false">Charts</button>
@@ -496,6 +618,7 @@ ol.steps a { color: var(--accent) }
         </div>
       </div>
       <div class="count" id="bcount">Loading broadcasts…</div>
+      </div>
     </div>
     <div id="ctl-up" hidden>
       <div class="count" id="ucount" style="margin-top:0">Loading upcoming playlists…</div>
@@ -520,10 +643,11 @@ ol.steps a { color: var(--accent) }
       <div class="line"><input type="url" id="wanted-form" placeholder="https://formspree.io/f/…" autocomplete="off" aria-label="Form link"><button class="btn primary" id="wanted-save" type="button">Save</button></div>
     </div>
   </section>
-  <div id="list" role="list"><div class="loading">Loading 61,036 songs…</div></div>
-  <div id="bcast" hidden><div class="loading">Loading broadcasts…</div></div>
+  <div id="list" role="list" hidden><div class="loading">Loading 61,036 songs…</div></div>
+  <div id="bcast"><div id="night"><div class="loading">Loading…</div></div><div id="blist" hidden></div></div>
   <div id="upc" hidden><div class="loading">Loading upcoming playlists…</div></div>
   <footer>
+    <p class="stats"><span><b id="s-songs">…</b> songs &amp; clips</span><span><b id="s-plays">…</b> plays</span><span><b id="s-lists">…</b> playlists</span><span><b id="s-vids">…</b> with videos</span><span>Jan 1998 to now<span id="s-upd"></span></span></p>
     Every appearance in a published playlist counts as one play, including mornings, specials, guest programmers and ABC Entertains repeats.
     New playlists are added automatically every day; ones the ABC posts ahead of time show under Upcoming and count once they air.
     Sources: <a href="https://github.com/patrickgalbraith/rageagain" target="_blank" rel="noopener">RageAgain's playlist archive</a> (1998 to Aug 2024) and
@@ -535,6 +659,8 @@ ol.steps a { color: var(--accent) }
     <button class="admin" id="adm-open" type="button" hidden>Admin login</button>
   </footer>
 </main>
+
+<div class="years" id="years"><span id="yr-a">1998</span><input type="range" id="yr" min="0" max="0" value="0" step="1" aria-label="Go to a night" autocomplete="off"><span id="yr-b">now</span></div>
 
 <div class="edbar" id="edbar" hidden role="region" aria-label="Edit mode">
   <span id="edbar-n">Edit mode</span>
@@ -564,7 +690,7 @@ ol.steps a { color: var(--accent) }
       <div><dt>Last</dt><dd id="d-last"></dd></div>
     </dl>
     <div class="d-chart"><p class="lbl">Plays by year</p><svg id="d-chart" viewBox="0 0 500 120" role="img" aria-label="Plays by year"></svg></div>
-    <div><p class="lbl">Broadcasts it was played on · pink = special</p><div class="dates" id="d-dates"><span class="count">Loading…</span></div></div>
+    <div><p class="lbl">Broadcasts it was played on · blue = special</p><div class="dates" id="d-dates"><span class="count">Loading…</span></div></div>
     <div class="line"><code id="d-line"></code><button class="btn" id="d-copy">Copy</button></div>
     <section class="edit" id="d-info" hidden aria-label="Song details">
       <h3>Song details</h3>
@@ -892,7 +1018,7 @@ ol.steps a { color: var(--accent) }
   // clips have no square, so the square's "has a video" dot becomes a small tag
   const vidTag = sid => { if (!isClipId(sid)) return ""; const m = mediaFor(sid); return m && (m.yt || m.video) ? '<span class="tag vid">video</span>' : ""; };
 
-  let S = [], view = [], type = "all", sort = "artist", mode = "songs";
+  let S = [], view = [], type = "all", sort = "artist", mode = "broadcasts";
   const idIndex = new Map();                 // song id -> index in S
   let B = null, U = [], bLoading = null, plays = null;
   const media = new Map();                   // song id -> {yt, video, cover, aspect, logoAt} (effective, after merges)
@@ -927,9 +1053,9 @@ ol.steps a { color: var(--accent) }
 <title>${Y0+i}: ${fmt(c)}</title></rect>`;
     });
     const mi = counts.indexOf(max);
-    out += `<text x="${(mi*bw+bw/2).toFixed(1)}" y="${padT-4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="var(--fg)">${fmt(max)}</text>`;
+    out += `<text x="${(mi*bw+bw/2).toFixed(1)}" y="${padT-4}" text-anchor="middle" font-size="10" font-family="Titillium Web, sans-serif" fill="var(--fg)">${fmt(max)}</text>`;
     for (let i = 0; i < n; i += labelEvery)
-      out += `<text x="${(i*bw+bw/2).toFixed(1)}" y="${h-4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="var(--muted)">'${String(Y0+i).slice(2)}</text>`;
+      out += `<text x="${(i*bw+bw/2).toFixed(1)}" y="${h-4}" text-anchor="middle" font-size="10" font-family="Titillium Web, sans-serif" fill="var(--muted)">'${String(Y0+i).slice(2)}</text>`;
     svg.innerHTML = out;
   }
 
@@ -1328,6 +1454,8 @@ ol.steps a { color: var(--accent) }
     render();
   }
 
+  // how much of the top the bars that stay put cover (on a phone the logo row scrolls away; sideways nothing stays)
+  const stuck = () => Math.max(0, ...[".top", ".controls"].map(q => { const e = document.querySelector(q), c = getComputedStyle(e); return c.position === "sticky" ? parseFloat(c.top) + e.offsetHeight : 0; }));
   const pool = new Map();
   function render() {
     if (mode !== "songs" || !view.length) return;
@@ -1357,7 +1485,7 @@ ol.steps a { color: var(--accent) }
   }
   $("letters").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
-    const top = listEl.getBoundingClientRect().top + window.scrollY - document.querySelector(".controls").offsetHeight;
+    const top = listEl.getBoundingClientRect().top + window.scrollY - stuck();
     window.scrollTo({ top: top + (+b.dataset.k) * ROW });
   });
   listEl.addEventListener("click", e => { const b = e.target.closest(".item"); if (b) openDetail(+b.dataset.i); });
@@ -1377,7 +1505,7 @@ ol.steps a { color: var(--accent) }
     throw new Error("the playlists and songs are from different updates");
   };
   function loadBroadcasts() {
-    if (!bLoading) bLoading = songsP.then(() => getData("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/broadcasts.json", fresh)).then(matched).then(d => {
+    if (!bLoading) bLoading = ((got = getData("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/broadcasts.json", fresh)) => { got.catch(() => {}); return songsP.then(() => got); })().then(matched).then(d => {
       // rk: chart numbers in countdown playlists, [[position in the running order, number(, 1 = ARIA Top 50: gets the Top 50 look)], ...]
       // segs: Saturday morning segments [[position, "charts" | "vault" | "lav" | "new" | "guest" | ...]] (tools/sitebuild.py)
       B = d.lists.map(([date, title, url, tr, sp, kind, rk, credit, segs], i) => ({ i, date, title, url, tr, segs: Array.isArray(segs) && segs.length ? segs : null, credit: credit || "", sp: sp || "", kind: kind || 0, rk: rk ? new Map(rk.map(([p, n]) => [p, n])) : null, rg: rk ? new Set(rk.filter(r => r[2]).map(r => r[0])) : null, hay: fold(`${title} ${sp || ""}`) }));
@@ -1390,6 +1518,8 @@ ol.steps a { color: var(--accent) }
       const years = [...new Set(B.map(b => Math.floor(b.date / 1e4)))].sort((a, b) => b - a);
       $("year").innerHTML = `<option value="all">All years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
       const last = B[B.length - 1].date;
+      $("yr").max = B.length - 1; $("yr").value = B.length - 1;
+      $("yr-a").textContent = years[years.length - 1]; $("yr-b").textContent = years[0];
       $("jump").max = `${String(last).slice(0,4)}-${String(last).slice(4,6)}-${String(last).slice(6)}`;
       return B;
     });
@@ -1570,14 +1700,14 @@ ol.steps a { color: var(--accent) }
   // the Year menu: a year, or null for "All years" (the default, so a search finds broadcasts from any year)
   const selYear = () => $("year").value === "all" ? null : +$("year").value;
   function yearUI() { $("bq").placeholder = selYear() == null ? "Search every broadcast, e.g. Michael Jackson, Hottest 100, Christmas" : `Search ${selYear()}, e.g. Bowie, Hottest 100, Christmas`; }
-  function renderYear(year, openIdx) {
+  function renderYear(year) {
     yearUI();
     const q = fold($("bq").value.trim()), inY = year == null ? "all years" : year;
     const items = B.filter(b => (year == null || Math.floor(b.date / 1e4) === year) && (!q || b.hay.includes(q))
       && (bkind === "all" || (bkind === "sp" && b.kind) || (bkind === "guest" && b.kind === 2) || (bkind === "charts" && (isCharts(b) || hasPart(b, "charts"))) || (bkind === "new" && (isNew(b) || hasPart(b, "newm"))) || (bkind === "vault" && (b.kind ? spParts(b).some(([, t]) => isVaultText(t)) : isVaultText(b.sp || "")))));
     const nsp = items.filter(b => b.kind).length;
     $("bcount").textContent = `${fmt(items.length)} broadcast${items.length === 1 ? "" : "s"} in ${inY} · ${fmt(nsp)} special${nsp === 1 ? "" : "s"} · ${fmt(items.reduce((t, b) => t + b.tr.length, 0))} plays`;
-    if (!items.length) { bEl.innerHTML = `<div class="empty">No ${bkind === "guest" ? "guest programmer nights" : bkind === "sp" ? "specials" : bkind === "charts" ? "Charts episodes" : bkind === "new" ? "New Music episodes" : bkind === "vault" ? "VAULT nights" : "broadcasts"} in ${inY}${q ? ` match “${esc($("bq").value)}”` : ""}.</div>`; return; }
+    if (!items.length) { $("blist").innerHTML = `<div class="empty">No ${bkind === "guest" ? "guest programmer nights" : bkind === "sp" ? "specials" : bkind === "charts" ? "Charts episodes" : bkind === "new" ? "New Music episodes" : bkind === "vault" ? "VAULT nights" : "broadcasts"} in ${inY}${q ? ` match “${esc($("bq").value)}”` : ""}.</div>`; return; }
     let html = "", curM = 0;
     const perMonth = {}, ym = b => Math.floor(b.date / 100);   // month headings carry their own year (All years lists every year)
     items.forEach(b => { perMonth[ym(b)] = (perMonth[ym(b)] || 0) + 1; });
@@ -1586,14 +1716,53 @@ ol.steps a { color: var(--accent) }
       if (m !== curM) { curM = m; html += `<h2 class="month">${MONTHS_L[m % 100 - 1]} ${Math.floor(m / 100)} <small>${perMonth[m]} broadcast${perMonth[m] === 1 ? "" : "s"}</small></h2>`; }
       html += summaryHTML(b, "b-" + b.i, false);
     }
-    bEl.innerHTML = html;
-    if (openIdx != null) {
-      const el = $("b-" + openIdx);
-      if (el) { quietOpen = true; el.open = true; fillBroadcast(el); requestAnimationFrame(() => {
-        const y = el.getBoundingClientRect().top + window.scrollY - document.querySelector(".controls").offsetHeight - 8;
-        window.scrollTo({ top: y }); }); }
-    }
+    $("blist").innerHTML = html;
   }
+  /* ---------- one night at a time (the original Rageaholic) ----------
+     The page opens on the newest night. The slider along the bottom has one step per playlist and only loads the night
+     when it's let go, as the old app did; pressing the date opens the list of every night (search, year, filters). */
+  let night = null, listOpen = false, listY = null;
+  const longDate = n => { const [y, m, d] = ymd(n); return `${new Date(y, m - 1, d).toLocaleDateString("en-AU", { weekday: "long" })}, ${d} ${MONTHS_L[m - 1]} ${y}`; };
+  function nightUI() {
+    const inB = mode === "broadcasts", one = inB && !listOpen;
+    $("nightbar").hidden = $("night").hidden = !one; $("listbar").hidden = $("blist").hidden = one;
+    $("years").hidden = !one;
+    document.querySelector(".controls").classList.toggle("night", one);
+  }
+  const dateUI = i => { $("n-datet").textContent = longDate(B[i].date); $("n-prev").disabled = i <= 0; $("n-next").disabled = i >= B.length - 1; };
+  function showNight(i) {
+    night = i; listOpen = false; nightUI();
+    const b = B[i], n = b.tr.reduce((t, x) => t + 1 + (includesOf.get(x) || []).length, 0);
+    dateUI(i); $("yr").value = i; $("yr").setAttribute("aria-valuetext", longDate(b.date));
+    $("night").classList.remove("moving");
+    $("night").innerHTML = `<div class="nt">${spHTML(b)}<small>${n} songs${effective("archived")[linkOf(b, false)] ? ' · <span title="A full recording of this broadcast exists">Archived</span>' : ""}</small></div><details class="bc one" data-key="b-${i}" open><summary></summary></details>`;
+    fillBroadcast($("night").querySelector("details"));
+  }
+  function showList(focus) {
+    if (!B) return;
+    listOpen = true; nightUI();
+    const plain = bkind === "all" && !$("bq").value.trim();
+    if (!$("blist").firstChild) renderYear(selYear());
+    const row = plain && night != null && $("b-" + night);
+    // on the night you came from, or back where the search results were
+    window.scrollTo({ top: row ? row.getBoundingClientRect().top + window.scrollY - stuck() - innerHeight / 4 : listY || 0 });
+    if (focus) $("bq").focus();
+  }
+  const stepNight = d => { const i = night + d; if (B && B[i]) goBroadcast(i); };
+  $("n-prev").onclick = () => stepNight(-1); $("n-next").onclick = () => stepNight(1);
+  $("n-date").onclick = () => showList(false);
+  $("n-cancel").onclick = () => { listY = window.scrollY; if (night == null) night = B.length - 1; goBroadcast(night); };
+  $("yr").addEventListener("input", () => { if (B) { dateUI(+$("yr").value); $("night").classList.add("moving"); } });
+  $("yr").addEventListener("change", () => { if (B) goBroadcast(+$("yr").value); });
+  $("go-search").onclick = () => { if (mode === "songs") { window.scrollTo({ top: 0 }); $("q").focus(); } else { setMode("broadcasts"); loadBroadcasts().then(() => showList(true)).catch(() => {}); } };
+  $("go-shuffle").onclick = () => loadBroadcasts().then(() => {
+    let i = 0;   // any night since 1998 with something to watch (at least 3 videos)
+    for (let k = 0; k < 300; k++) { i = Math.floor(Math.random() * B.length); const tr = B[i].tr; if (i !== night && tr.filter(x => { const m = mediaFor(S[canon(x)].id); return m && (m.yt || m.video); }).length > 2) break; }
+    return goBroadcast(i);
+  }).catch(() => {});
+  $("home").onclick = e => { e.preventDefault(); loadBroadcasts().then(() => goBroadcast(B.length - 1)).catch(() => {}); };
+  // the list: a press on a row opens that night
+  $("blist").addEventListener("click", e => { const s = e.target.closest("summary"); if (!s) return; e.preventDefault(); listY = window.scrollY; goBroadcast(+s.parentElement.dataset.key.slice(2)); });
   let upOpen = null;          // upcoming broadcast to open next time the list is drawn (from a link)
   function renderUpcoming() {
     $("ucount").textContent = U.length ? `${U.length} playlist${U.length === 1 ? "" : "s"} posted by the ABC ahead of time · they count as plays once they air` : "Nothing posted yet";
@@ -1602,11 +1771,11 @@ ol.steps a { color: var(--accent) }
     const want = upOpen != null && $("u-" + upOpen); upOpen = null;
     const el = want || uEl.querySelector("details");
     if (el) { if (!want) quietOpen = true; el.open = true; fillBroadcast(el);
-      if (want) requestAnimationFrame(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - document.querySelector(".controls").offsetHeight - 8 })); }
+      if (want) requestAnimationFrame(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stuck() - 8 })); }
   }
   for (const host of [bEl, uEl]) {
     host.addEventListener("toggle", e => {
-      const el = e.target; if (!el.matches || !el.matches("details.bc")) return;
+      const el = e.target; if (!el.matches || !el.matches("details.bc") || el.matches(".one")) return;
       const up = el.dataset.key.startsWith("u-"), b = (up ? U : B)[+el.dataset.key.slice(2)];
       if (el.open) { fillBroadcast(el); if (quietOpen) quietOpen = false; else if (b) setHash(linkOf(b, up)); }
       else if (b && location.hash.slice(1) === linkOf(b, up)) setHash(up ? "upcoming" : "broadcasts");
@@ -1715,12 +1884,9 @@ ol.steps a { color: var(--accent) }
     if ($("dlg").open) $("dlg").close();
     if ($("tv").open) $("tv").close();
     setMode("broadcasts", true);
-    const b = B[i];
-    if ($("year").value !== "all") $("year").value = String(Math.floor(b.date / 1e4));
-    $("bq").value = "";
-    if (bkind !== "all") $("k-all").click();
-    renderYear(selYear(), i);
-    setHash(linkOf(b, false));
+    showNight(i);
+    window.scrollTo({ top: 0 });
+    setHash(linkOf(B[i], false));
   }
   async function goUpcoming(i) {
     await loadBroadcasts();
@@ -1752,16 +1918,20 @@ ol.steps a { color: var(--accent) }
     $("ctl-songs").hidden = listEl.hidden = m !== "songs";
     $("ctl-bc").hidden = bEl.hidden = m !== "broadcasts";
     $("ctl-up").hidden = uEl.hidden = m !== "upcoming";
+    if (m !== "broadcasts") listOpen = false;
+    nightUI();
     if (m === "songs") { if (!quiet) setHash("songs"); requestAnimationFrame(render); }
     else if (m === "upcoming") { if (!quiet) setHash("upcoming"); loadBroadcasts().then(renderUpcoming).catch(() => { uEl.innerHTML = `<div class="empty">The playlists didn't load. Reload the page to try again.</div>`; }); }
     else if (!quiet) {
-      setHash("broadcasts");
-      loadBroadcasts().then(() => { if (!bEl.querySelector("details")) { const last = B[B.length - 1]; $("year").value = "all"; renderYear(null, last.i); } })
-        .catch(err => { bEl.innerHTML = `<div class="empty">The broadcast list didn't load (${esc(err.message || err)}). Reload the page to try again.</div>`; });
+      setHash("broadcasts"); firstNight();
     }
   }
+  function firstNight() {   // the night last looked at, or the newest
+    if (mode === "broadcasts" && !listOpen) loadBroadcasts().then(() => { if (mode === "broadcasts" && !listOpen) showNight(night != null ? night : B.length - 1); })
+        .catch(err => { $("night").innerHTML = `<div class="empty">The broadcast list didn't load (${esc(err.message || err)}). Reload the page to try again.</div>`; });
+  }
   $("v-songs").onclick = () => { setMode("songs"); window.scrollTo({ top: 0 }); };
-  $("v-bc").onclick = () => { setMode("broadcasts"); window.scrollTo({ top: 0 }); };
+  $("v-bc").onclick = () => { listOpen = false; setMode("broadcasts"); window.scrollTo({ top: 0 }); };
   $("v-up").onclick = () => { setMode("upcoming"); window.scrollTo({ top: 0 }); };
   function routeHash() {
     const h = location.hash.slice(1);
@@ -1776,7 +1946,8 @@ ol.steps a { color: var(--accent) }
     else if (h === "faq") { if (!$("faq").open) $("faq").showModal(); }
     else if (h === "account") openAccount();
     else if (h === "channels") { if (!$("channels").open) $("channels").showModal(); }
-    else if (h === "songs" || !h) setMode("songs", true);
+    else if (h === "songs") setMode("songs", true);
+    else if (!h) { setMode("broadcasts", true); firstNight(); }
   }
   addEventListener("hashchange", routeHash);
 
@@ -4297,9 +4468,9 @@ ol.steps a { color: var(--accent) }
     $("s-songs").textContent = fmt(m.songs);
     $("s-plays").textContent = fmt(m.plays);
     if (m.updated) $("s-upd").textContent = ` · updated ${fmtDate(+m.updated.replace(/-/g, ""))}`;
-    const yc = []; for (let y = Y0; y <= Y1; y++) yc.push(m.yearly[y] || 0);
-    yearlyChart($("yearly"), yc, 420, 96, 4);
   });
+  if (/^#(songs|wanted|unconfirmed)$/.test(location.hash)) setMode("songs", true); else if (location.hash === "#upcoming") { mode = "upcoming"; nightUI(); }
+  loadBroadcasts().catch(() => {});   // with the songs, not after them: the page opens on a night
   const adminP = Promise.reject().then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
     adminCfg = d && d.hash && d.salt && d.iter ? d : null;
     // edit mode now comes from the logged-in account (accCheckAdmin), not the old password
@@ -4307,8 +4478,8 @@ ol.steps a { color: var(--accent) }
   const picksP = PICKS_ON ? getJSON("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/picks.json", { cache: "no-cache" }).then(d => { if (d && d.cards && d.songs) picks = d; }) : Promise.resolve();
   Promise.all([songsP, mediaP, adminP, picksP]).then(() => { refreshAll();
     /* get YouTube's player ready before anyone presses play */ if ([...media.values()].some(m => m.yt)) loadYT().catch(() => {});
-    if (wantLogin && !admin) openAccount(); routeHash(); loadBroadcasts().catch(() => {}); })
-    .catch(err => { listEl.innerHTML = `<div class="empty">The song list didn't load (${esc(String(err.message || err))}). Reload the page to try again.</div>`; $("count").textContent = ""; });
+    if (wantLogin && !admin) openAccount(); routeHash(); if (night == null && !/^#[bu]-\d/.test(location.hash)) firstNight(); loadBroadcasts().catch(() => {}); })
+    .catch(err => { listEl.innerHTML = $("night").innerHTML = `<div class="empty">The song list didn't load (${esc(String(err.message || err))}). Reload the page to try again.</div>`; $("count").textContent = ""; });
 })();
 </script>
 </body>
