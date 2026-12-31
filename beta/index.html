@@ -560,7 +560,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   .top { flex-wrap: wrap; height: auto; top: -46px; gap: 0; padding-inline: 12px }
   .top h1 { flex: 1 1 auto; height: 46px; display: flex; align-items: center } .top h1 img.logo { height: 24px }
   .tools { flex: 0 0 auto; gap: 0; margin-right: -8px }
-  .top .views { order: 3; flex: 1 0 100%; height: 40px; justify-content: space-between; gap: 14px }
+  .top .views { order: 3; flex: 1 0 100%; height: 40px; justify-content: space-between; gap: 6px }
   #ctl-songs .chips, #ctl-bc .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; white-space: nowrap }
   .chip { flex: none }
   #ctl-songs .search { flex: 1 1 150px } #sort { max-width: 125px }
@@ -570,6 +570,8 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   .nt { padding-top: 18px }
   .years { gap: 14px }
 }
+@media (min-width: 761px) and (max-width: 900px) { .top { gap: 0 14px } .views { gap: 14px } }   /* five tabs on a phone held sideways */
+@media (max-width: 400px) { .ch-tab .pill { display: none } }   /* room for the Rage 40 tab */
 .top, .controls { overflow-anchor: none }   /* turning a phone: hold on to the list, not to these bars (it jumped back to 1998) */
 @media (max-height: 480px) { .top, .controls { top: -9999px } }   /* a phone on its side: the list needs the room */
 </style>
@@ -586,6 +588,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     <button role="tab" id="v-songs" aria-selected="false">Songs</button>
     <button role="tab" id="v-up" aria-selected="false">Upcoming<span class="pill" id="up-n" hidden></span></button>
     <a class="faq-tab ch-tab" href="#channels">Channels<span class="pill">soon</span></a>
+    <a class="faq-tab" id="v-40" href="rage40/">Rage 40</a>
   </nav>
   <div class="tools">
     <button type="button" id="go-search" aria-label="Search" title="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17.5 17.5"/></svg></button>
@@ -2003,6 +2006,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
     else if (h === "faq") { if (!$("faq").open) $("faq").showModal(); }
     else if (h === "account") openAccount();
     else if (h === "channels") { if (!$("channels").open) $("channels").showModal(); }
+    else if (h === "search" || h === "shuffle") $("go-" + h).onclick();   // the Rage 40 page's top bar
     else if (h === "songs") setMode("songs", true);
     else if (!h) { setMode("broadcasts", true); firstNight(); }
   }
@@ -4601,7 +4605,7 @@ footer .stats { font: inherit; margin: 0 0 8px } footer .stats b { font-weight: 
   const picksP = PICKS_ON ? getJSON("https://raw.githubusercontent.com/deanxenos474-netizen/rage-archive/main/picks.json", { cache: "no-cache" }).then(d => { if (d && d.cards && d.songs) picks = d; }) : Promise.resolve();
   Promise.all([songsP, mediaP, adminP, picksP]).then(() => { refreshAll();
     /* get YouTube's player ready before anyone presses play */ if ([...media.values()].some(m => m.yt)) loadYT().catch(() => {});
-    if (wantLogin && !admin) openAccount(); routeHash(); if (night == null && !/^#[bu]-\d/.test(location.hash)) firstNight(); return mode === "songs" ? 0 : loadBroadcasts().catch(() => {}); })
+    if (wantLogin && !admin) openAccount(); routeHash(); if (night == null && !/^#([bu]-\d|search|shuffle)/.test(location.hash)) firstNight(); return mode === "songs" ? 0 : loadBroadcasts().catch(() => {}); })
     .catch(err => { listEl.innerHTML = $("night").innerHTML = `<div class="empty">The song list didn't load (${esc(String(err.message || err))}). Reload the page to try again.</div>`; $("count").textContent = ""; })
     .then(() => { $("boot").hidden = true; });
 })();
